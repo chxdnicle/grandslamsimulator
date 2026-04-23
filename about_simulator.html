@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Simulator — Grand Slam Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Reusing the core Cyberpunk Theme from the main experiment page */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --green:      #39d353;
+  --green-dim:  #1a5c20;
+  --green-glow: rgba(57, 211, 83, 0.6);
+  --cyan:       #00ffe5;
+  --cyan-glow:  rgba(0, 255, 229, 0.5);
+  --amber:      #e8c000;
+  --amber-glow: rgba(232, 192, 0, 0.6);
+  --orange:     #ff6600;
+  --orange-glow:rgba(255, 102, 0, 0.5);
+  --bg:         #060806;
+  --card-bg:    #050e05;
+  --card-bg2:   #030d03;
+  --text:       #c8e8c0;
+  --text-dim:   #7aac74;
+  --mono:       'Share Tech Mono', monospace;
+  --orb:        'Orbitron', sans-serif;
+  --raj:        'Rajdhani', sans-serif;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--raj);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0,0,0,0.25) 2px,
+    rgba(0,0,0,0.25) 4px
+  );
+}
+
+@keyframes flicker {
+  0%,100% { opacity: 1; }
+  92%      { opacity: 1; }
+  93%      { opacity: 0.6; }
+  94%      { opacity: 1; }
+  96%      { opacity: 0.75; }
+  97%      { opacity: 1; }
+}
+@keyframes scan {
+  0%   { top: 0%; opacity: 0.5; }
+  100% { top: 100%; opacity: 0.1; }
+}
+
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 20px 60px;
+}
+
+.page-title {
+  font-family: var(--orb);
+  font-size: 32px;
+  font-weight: 400;
+  text-align: center;
+  color: #ffffff;
+  letter-spacing: 4px;
+  margin-bottom: 40px;
+  text-shadow: 0 0 20px rgba(255,255,255,0.2);
+}
+
+.panel-container {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.detail-panel {
+  background: rgba(4, 14, 4, 0.85);
+  border: 1px solid var(--amber);
+  box-shadow: 0 0 12px var(--amber-glow), inset 0 0 30px rgba(232,192,0,0.03);
+  padding: 30px;
+  position: relative;
+  font-family: var(--mono);
+}
+
+.detail-panel.cyan {
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan-glow), inset 0 0 30px rgba(0,255,229,0.03);
+}
+
+.detail-panel.orange {
+  border-color: var(--orange);
+  box-shadow: 0 0 12px var(--orange-glow), inset 0 0 30px rgba(255,102,0,0.03);
+}
+
+.panel-header {
+  font-family: var(--orb);
+  font-size: 20px;
+  color: var(--amber);
+  text-shadow: 0 0 8px var(--amber-glow);
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detail-panel.cyan .panel-header { color: var(--cyan); text-shadow: 0 0 8px var(--cyan-glow); }
+.detail-panel.orange .panel-header { color: var(--orange); text-shadow: 0 0 8px var(--orange-glow); }
+
+.panel-header::before {
+  content: '';
+  width: 10px; height: 10px;
+  background: var(--amber);
+  box-shadow: 0 0 8px var(--amber-glow);
+}
+.detail-panel.cyan .panel-header::before { background: var(--cyan); box-shadow: 0 0 8px var(--cyan-glow); }
+.detail-panel.orange .panel-header::before { background: var(--orange); box-shadow: 0 0 8px var(--orange-glow); }
+
+
+.panel-text {
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 15px;
+}
+
+.panel-text.dim { color: var(--text-dim); }
+
+/* Corner brackets from main theme */
+.corner { position: absolute; width: 15px; height: 15px; }
+.corner-tl { top: -1px;    left: -1px;  border-top: 2px solid; border-left: 2px solid; }
+.corner-tr { top: -1px;    right: -1px; border-top: 2px solid; border-right: 2px solid; }
+.corner-bl { bottom: -1px; left: -1px;  border-bottom: 2px solid; border-left: 2px solid; }
+.corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid; border-right: 2px solid; }
+
+.col-amber { border-color: var(--amber) !important; filter: drop-shadow(0 0 4px var(--amber)); }
+.col-cyan  { border-color: var(--cyan)  !important; filter: drop-shadow(0 0 4px var(--cyan)); }
+.col-orange{ border-color: var(--orange)!important; filter: drop-shadow(0 0 4px var(--orange)); }
+
+.back-btn {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 10px 20px;
+  background: transparent;
+  color: var(--green);
+  border: 1px solid var(--green);
+  font-family: var(--mono);
+  font-size: 14px;
+  text-decoration: none;
+  text-shadow: 0 0 6px var(--green-glow);
+  box-shadow: 0 0 8px var(--green-glow), inset 0 0 10px rgba(57,211,83,0.1);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.back-btn:hover {
+  background: rgba(57,211,83,0.1);
+  box-shadow: 0 0 12px var(--green-glow), inset 0 0 15px rgba(57,211,83,0.3);
+}
+
+</style>
+</head>
+<body class="scanlines">
+<div class="page">
+  <h1 class="page-title">Monte Carlo Match Prediction Engine</h1>
+
+  <div class="panel-container">
+    
+    <!-- Panel 1: Methodology -->
+    <div class="detail-panel">
+      <span class="corner corner-tl col-amber"></span>
+      <span class="corner corner-tr col-amber"></span>
+      <span class="corner corner-bl col-amber"></span>
+      <span class="corner corner-br col-amber"></span>
+      
+      <div class="panel-header">THE METHODOLOGY</div>
+      <div class="panel-text">
+        Our Monte Carlo simulator predicts tournament outcomes by treating every tennis match as a probabilistic state machine. Rather than relying on simple win/loss ratios or static seeded rankings, the engine simulates matches point-by-point, game-by-game, and set-by-set.
+      </div>
+      <div class="panel-text dim">
+        By simulating a single tournament up to 10,000 times, we sample a vast space of possible realities, determining the true probability distribution of a player lifting the trophy. The law of large numbers ensures that anomalous upsets are properly weighted against statistically dominant performances.
+      </div>
+    </div>
+
+    <!-- Panel 2: Markov Chains -->
+    <div class="detail-panel cyan">
+      <span class="corner corner-tl col-cyan"></span>
+      <span class="corner corner-br col-cyan"></span>
+      
+      <div class="panel-header">MARKOV STATE TRANSITIONS</div>
+      <div class="panel-text">
+        At the core of the engine lies a discrete-time Markov chain model. The state of a match at any given moment—defined by points in the current game, games in the current set, sets won, and who is serving—dictates the probability matrix for the next point.
+      </div>
+      <div class="panel-text dim">
+        We utilize historical serve-win percentages (p_serve) and return-win percentages (p_return), adjusted by surface dynamics modifiers, to navigate through this transition matrix. From a 30-40 breakpoint state to a tiebreak climax, the simulator accurately reflects the nonlinear probability shifts inherent in tennis scoring.
+      </div>
+    </div>
+
+    <!-- Panel 3: Dynamic Modifiers -->
+    <div class="detail-panel orange">
+      <span class="corner corner-tl col-orange"></span>
+      <span class="corner corner-br col-orange"></span>
+      
+      <div class="panel-header">DYNAMIC FATIGUE & SURFACE MODIFIERS</div>
+      <div class="panel-text">
+        A unique feature of our simulator is its dynamic modifier system. Players are not static entities; their performance degrades over a grueling five-set match due to fatigue. Our 'Endurance' metric directly penalizes a player's base win probability as match duration extends, critically affecting deep runs in best-of-five Grand Slams.
+      </div>
+      <div class="panel-text dim">
+        Furthermore, baseline probabilities are inherently filtered through a 'Surface Affinity' matrix. A 75% baseline win rate on clay does not translate linearly to grass. The system dynamically recalibrates skill metrics based on the court type (Hard, Clay, Grass), ensuring maximal accuracy specific to the simulated major.
+      </div>
+    </div>
+
+  </div>
+
+  <div style="text-align: center; margin-top: 40px;">
+    <a href="index_experiment.html" class="back-btn">&lt;&lt; RETURN TO MAIN INTERFACE</a>
+  </div>
+
+</div>
+</body>
+</html>
