@@ -1742,7 +1742,7 @@ function gridResetAndLoad(playerNum, name) {
 // Fetch stats for playerNum, cache them, and optionally update the display
 async function fetchAndCache(playerNum, name, andDisplay = false) {
   try {
-    const res = await fetch(`http://localhost:8000/api/player_stats?name=${encodeURIComponent(name)}`);
+    const res = await fetch(`${API_BASE_URL}/api/player_stats?name=${encodeURIComponent(name)}`);
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
     gridStatsCache[playerNum] = data;
